@@ -196,7 +196,7 @@ background:rgba(6,10,12,.82);backdrop-filter:blur(14px);-webkit-backdrop-filter:
 .txd{width:8px;height:8px;border-radius:50%;background:var(--teal);box-shadow:0 0 10px var(--teal);animation:blink 1s infinite}
 .txh button{margin-left:auto;background:none;border:0;color:var(--mute);font-size:16px;cursor:pointer;min-width:44px;min-height:36px}
 .txh button:hover{color:var(--ink)}
-.tx p{font:500 16px/1.6 var(--sans);margin:10px 0 10px;min-height:3.2em}
+.tx p{font:500 17px/1.6 var(--sans);margin:10px 0 10px;min-height:1.6em}
 .tx p::after{content:"▍";color:var(--teal);animation:blink 1s steps(1) infinite}
 .tx.done p::after{display:none}
 .txw{display:flex;gap:3px;align-items:center;height:16px}
@@ -450,15 +450,15 @@ const sb=$('#snd');const setSnd=v=>{const r=Music.set(v);sb.classList.toggle('on
 sb.onclick=()=>setSnd(!Music.on);
 
 /* ---------- welcome transmission ---------- */
-const MSG='Welcome aboard, traveler. You have docked at Sina Dali\'s station. Scroll to launch your ship: it will fly you through his story, his team, the things he has built and how to reach him. Safe travels.';
+const MSG='Hello, traveler. Welcome to Sina Dali\'s station.';
 const Voice={stop(){try{speechSynthesis.cancel()}catch(e){}Music.duck(false);$('#tx').classList.remove('talk')},
  say(t){try{if(!('speechSynthesis' in window)||!Music.on)return;const u=new SpeechSynthesisUtterance(t),vs=speechSynthesis.getVoices().filter(v=>/^en/i.test(v.lang));
-  u.voice=vs.find(v=>/Google UK English Male|Daniel|Male|Microsoft (Guy|Ryan|David)/i.test(v.name))||vs[0]||null;u.rate=.92;u.pitch=.72;u.volume=.95;
+  u.voice=vs.find(v=>/Google UK English Female|Samantha|Victoria|Karen|Moira|Serena|Microsoft (Zira|Hazel|Susan|Aria|Jenny|Libby|Sonia)|Female/i.test(v.name))||vs.find(v=>/en-GB/i.test(v.lang))||vs[0]||null;u.rate=.86;u.pitch=1.18;u.volume=.95;
   u.onstart=()=>{Music.duck(true);$('#tx').classList.add('talk')};u.onend=u.onerror=()=>{Music.duck(false);$('#tx').classList.remove('talk')};speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}};
 let txTimer=null;const tx=$('#tx'),txt=$('#txt');
 const closeTx=()=>{tx.classList.remove('on');Voice.stop();clearTimeout(txTimer)};
 $('#txc').onclick=closeTx;
-const transmit=()=>{tx.classList.add('on');Music.chime();setTimeout(()=>Voice.say(MSG),700);let k=0;txt.textContent='';const ty=()=>{if(k<=MSG.length){txt.textContent=MSG.slice(0,k);k+=2;setTimeout(ty,28)}else{tx.classList.add('done');txTimer=setTimeout(closeTx,9000)}};ty()};
+const transmit=()=>{tx.classList.add('on');Music.chime();setTimeout(()=>Voice.say(MSG),700);let k=0;txt.textContent='';const ty=()=>{if(k<=MSG.length){txt.textContent=MSG.slice(0,k);k+=2;setTimeout(ty,28)}else{tx.classList.add('done');txTimer=setTimeout(closeTx,5000)}};ty()};
 addEventListener('scroll',()=>{if(tx.classList.contains('on')&&scrollY>innerHeight*.9)closeTx()},{passive:true});
 
 /* ---------- 3D world ---------- */
