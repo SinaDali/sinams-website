@@ -180,7 +180,8 @@ main{position:relative;z-index:10}
 .sv h3{font-size:17px;margin:6px 0 6px}
 .sv p{font-size:14px;color:var(--mute)}
 .allies{margin-top:22px}
-.allies small{font:400 13px var(--mono);color:var(--mute);letter-spacing:.14em;text-transform:uppercase}
+.allies .ah{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}.allies .ah b{font:700 26px var(--wide);color:var(--sand)}.allies .ah span{font-size:15px;color:var(--mute)}
+.allies .more{border-style:dashed!important;color:var(--sand)}
 .allies div{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .allies a{font:500 14px var(--sans);text-decoration:none;padding:7px 12px;border:1px solid rgba(243,236,226,.22);transition:.25s}
 .allies a:hover{border-color:var(--sand);color:var(--sand)}
@@ -285,7 +286,7 @@ background:rgba(6,10,12,.82);backdrop-filter:blur(14px);-webkit-backdrop-filter:
       <p class="lede" data-r>I stepped on-chain in 2019 and taught myself everything: NFTs, markets, communities, the cheap lessons and the expensive ones. Before Web3 I worked sales floors, closed real estate deals, ran customer support and guided travellers through foreign streets. Different jobs, one lesson that still runs everything I build: <strong>people remember who stayed.</strong></p>
       <div class="stats" data-r>
         <div class="stat"><b data-count="2019" data-plain="1">2019</b><span>On-chain since</span></div>
-        <div class="stat"><b data-count="200" data-suf="+">200+</b><span>Projects worked with</span></div>
+        <div class="stat"><b data-count="300" data-suf="+">300+</b><span>Projects collaborated with</span></div>
         <div class="stat"><b data-count="5000" data-suf="+">5,000+</b><span>People taught</span></div>
       </div>
       <div class="cert" data-r>
@@ -304,7 +305,7 @@ background:rgba(6,10,12,.82);backdrop-filter:blur(14px);-webkit-backdrop-filter:
         <li><span class="y">Before</span><div><b>Side quests</b><span>Sales, retail, real estate, support, tour guiding. A long apprenticeship in people.</span></div></li>
         <li><span class="y">2019</span><div><b>First contact</b><span>Entered Web3. Self-taught through NFTs and trading.</span></div></li>
         <li><span class="y">2022</span><div><b>Into the field</b><span>Started working inside projects: collabs, whitelists, launches.</span></div></li>
-        <li><span class="y">200+</span><div><b>Projects charted</b><span>From small art drops to established collections across the NFT space.</span></div></li>
+        <li><span class="y">300+</span><div><b>Projects charted</b><span>From small art drops to established collections across the NFT space.</span></div></li>
         <li><span class="y">2024</span><div><b>Certified</b><span>Blockchain Basics, Coursera · University at Buffalo &amp; SUNY.</span></div></li>
         <li class="now"><span class="y">Now</span><div><b>Building</b><span>ZAXweb3 core team, my own builds, and whatever we launch next.</span></div></li>
       </ol>
@@ -365,7 +366,7 @@ background:rgba(6,10,12,.82);backdrop-filter:blur(14px);-webkit-backdrop-filter:
         <div class="sv"><small>Community engines</small><h3>Community growth</h3><p>Onboarding, events, support and Discord operations that keep people long after mint day.</p></div>
         <div class="sv"><small>Launch control</small><h3>Partnerships &amp; launches</h3><p>Clear terms, coordinated announcements, creator comms and AMA hosting, on schedule.</p></div>
       </div>
-      <div class="allies" data-r><small>Projects I've collaborated with</small><div id="allies"></div></div>
+      <div class="allies" data-r><div class="ah"><b>300+</b><span>projects collaborated with. A few of the names you might know:</span></div><div id="allies"></div></div>
     </div>
   </section>
   <div class="gap" aria-hidden="true"></div>
@@ -425,7 +426,7 @@ const isMob=()=>innerWidth<820;
 
 /* ---------- content arrays ---------- */
 const ALLIES=[['Rektguy','@Rektguy','https://x.com/Rektguy'],['Conso','@conso_xyz','https://x.com/conso_xyz'],['Unvault','@unvault','https://x.com/unvault'],['OriginalBlokyz','@OriginalBlokyz','https://x.com/OriginalBlokyz'],['zkSnarks','@zksnarks_','https://x.com/zksnarks_'],['Standard','@standard_rsv','https://x.com/standard_rsv']];
-$('#allies').innerHTML=ALLIES.map(([n,h,u])=>`<a href="${u}" target="_blank" rel="noopener">${n}<span>${h}</span></a>`).join('');
+$('#allies').innerHTML=ALLIES.map(([n,h,u])=>`<a href="${u}" target="_blank" rel="noopener">${n}<span>${h}</span></a>`).join('')+`<a class="more" href="#c7">+ hundreds more · let's talk</a>`;
 const TOPICS=['Web3 foundations','Early projects & whitelists','NFT secondary markets','Trading & memecoins','Airdrop research','Security & scam awareness','Platforms & communities','Artist & career guidance'];
 $('#topics').innerHTML=TOPICS.map(t=>`<span>${t}</span>`).join('');
 $$('#name .wd').forEach(w=>{w.innerHTML=[...w.textContent].map(c=>`<span class="lt" aria-hidden="true">${c}</span>`).join('')});
