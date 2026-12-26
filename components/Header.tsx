@@ -2,8 +2,8 @@
 
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { useEffect, useRef, useState } from 'react'
-import { DICTS, LANG_NAMES, LOCALES, SECTIONS, type Locale } from '@/lib/i18n'
+import { useEffect, useState } from 'react'
+import { DICTS, LANG_NAMES, SECTIONS, type Locale } from '@/lib/i18n'
 import { music } from './music'
 
 const Icon = ({ d, size = 18 }: { d: string; size?: number }) => (
@@ -19,7 +19,6 @@ const I = {
   globe: 'M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zM2 12h20M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20',
   menu: 'M4 7h16M4 12h16M4 17h16',
   x: 'M6 6l12 12M18 6 6 18',
-  check: 'm5 12 5 5L20 7',
 }
 
 export default function Header({ locale }: { locale: Locale }) {
@@ -30,10 +29,8 @@ export default function Header({ locale }: { locale: Locale }) {
 
   const [theme, setTheme] = useState<'dark' | 'light'>('dark')
   const [sound, setSound] = useState(false)
-  const [langOpen, setLangOpen] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
   const [solid, setSolid] = useState(false)
-  const langRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
     setTheme(document.documentElement.dataset.theme === 'light' ? 'light' : 'dark')
@@ -60,21 +57,6 @@ export default function Header({ locale }: { locale: Locale }) {
       window.removeEventListener('keydown', first)
     }
   }, [])
-
-  useEffect(() => {
-    if (!langOpen) return
-    const close = (e: Event) => {
-      if (e instanceof KeyboardEvent && e.key !== 'Escape') return
-      if (e instanceof PointerEvent && langRef.current?.contains(e.target as Node)) return
-      setLangOpen(false)
-    }
-    window.addEventListener('pointerdown', close)
-    window.addEventListener('keydown', close)
-    return () => {
-      window.removeEventListener('pointerdown', close)
-      window.removeEventListener('keydown', close)
-    }
-  }, [langOpen])
 
   useEffect(() => {
     setMenuOpen(false)
@@ -112,6 +94,7 @@ export default function Header({ locale }: { locale: Locale }) {
     document.cookie = `locale=${l}; path=/; max-age=31536000; samesite=lax`
   }
 
+  const other: Locale = locale === 'en' ? 'fa' : 'en'
   const links = SECTIONS.map((s) => ({ key: s, href: `/${locale}/${s}`, label: t.nav[s] }))
 
   return (
@@ -132,37 +115,17 @@ export default function Header({ locale }: { locale: Locale }) {
           </nav>
 
           <div className="tools">
-            <div className="lang" ref={langRef}>
-              <button
-                className="iconbtn wide"
-                type="button"
-                aria-haspopup="true"
-                aria-expanded={langOpen}
-                aria-controls="langlist"
-                aria-label={`${t.language}: ${LANG_NAMES[locale]}`}
-                onClick={() => setLangOpen((v) => !v)}
-              >
-                <Icon d={I.globe} />
-                <span className="code">{locale.toUpperCase()}</span>
-              </button>
-              <ul id="langlist" className={`pop${langOpen ? ' open' : ''}`} role="list">
-                {LOCALES.map((l) => (
-                  <li key={l}>
-                    <Link
-                      href={`/${l}${rest ? '/' + rest : ''}`}
-                      hrefLang={l}
-                      lang={l}
-                      aria-current={l === locale ? 'true' : undefined}
-                      onClick={() => { pickLang(l); setLangOpen(false) }}
-                      tabIndex={langOpen ? 0 : -1}
-                    >
-                      <span>{LANG_NAMES[l]}</span>
-                      {l === locale && <Icon d={I.check} size={16} />}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </div>
+            <Link
+              className="iconbtn wide langbtn"
+              href={`/${other}${rest ? '/' + rest : ''}`}
+              hrefLang={other}
+              lang={other}
+              onClick={() => pickLang(other)}
+              aria-label={`${t.language}: ${LANG_NAMES[other]}`}
+            >
+              <Icon d={I.globe} />
+              <span>{LANG_NAMES[other]}</span>
+            </Link>
             <button className="iconbtn" type="button" onClick={toggleTheme} aria-label={theme === 'dark' ? t.toLight : t.toDark}>
               <Icon d={theme === 'dark' ? I.sun : I.moon} />
             </button>
