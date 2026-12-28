@@ -22,7 +22,7 @@ export const ALLIES = [
   { name: 'Standard', handle: 'standard_rsv' },
 ]
 
-const ZAX: Link[] = [
+export const ZAX_LINKS: Link[] = [
   { label: 'zaxweb3.com', href: 'https://zaxweb3.com' },
   { label: '@ZaxWeb3', href: 'https://x.com/ZaxWeb3' },
   { label: 'Discord', href: 'https://discord.gg/zaxweb3' },
@@ -36,220 +36,214 @@ const ORBITAL: Link[] = [
   { label: 'orbitalmine.com', href: 'https://orbitalmine.com' },
 ]
 
-export const CHAPTER_IDS = ['start', 'builder', 'since', 'zax', 'work', 'network', 'learn', 'contact'] as const
-export type ChapterId = (typeof CHAPTER_IDS)[number]
+// One world per section, in scroll order.
+export const WORLDS = ['home', 'about', 'journey', 'zax', 'work', 'collection', 'services', 'contact'] as const
+export type World = (typeof WORLDS)[number]
 
 type Copy = {
   ui: {
     skip: string
-    link: string
-    nav: Record<ChapterId, string>
+    nav: Record<Exclude<World, 'home'>, string>
+    menu: string
+    close: string
     musicOn: string
     musicOff: string
-    contact: string
     other: string
     otherName: string
     newTab: string
-    copy: string
     copied: string
+    copyHint: string
     loading: string
     top: string
-    back: string
+    world: string
   }
-  start: { kicker: string; title: string; slogan: string; cue: string; boxes: { n: string; t: string; d: string; cta: string }[] }
-  newsPage: { title: string; intro: string; empty: string; follow: string }
-  learnPage: { title: string; intro: string; topicsTitle: string; topics: string[]; empty: string }
-  builder: { title: string; body: string }
-  since: { title: string; body: string; steps: { y: string; t: string }[] }
-  zax: { title: string; body: string; links: Link[] }
-  work: { title: string; items: { name: string; role: string; text: string; links: Link[] }[] }
-  network: { count: string; title: string; body: string; more: string }
-  learn: { title: string; stats: { n: string; label: string }[]; soon: string }
-  contact: { title: string; body: string; telegram: string; discord: string; rights: string }
+  home: { kicker: string; title: string; line: string; start: string; contact: string; cue: string }
+  about: { title: string; body: string; quote: string; stats: { n: string; label: string }[]; cert: string }
+  journey: { title: string; steps: { when: string; title: string; text: string }[] }
+  zax: { title: string; body: string; points: string[] }
+  work: { title: string; body: string; items: { role: string; name: string; text: string; links: Link[] }[] }
+  collection: { title: string; body: string; soon: string }
+  services: { title: string; items: { title: string; text: string }[]; netTitle: string; more: string; edu: string }
+  contact: { title: string; body: string; copyright: string }
 }
 
-const en: Copy = {
-  ui: {
-    skip: 'Skip to content',
-    link: 'Block',
-    nav: { start: 'Start', builder: 'Builder', since: '2019', zax: 'ZAXweb3', work: 'Work', network: '300+', learn: 'Learn', contact: 'Contact' },
-    musicOn: 'Music on, turn off',
-    musicOff: 'Music off, turn on',
-    contact: 'Contact',
-    other: 'فا',
-    otherName: 'فارسی',
-    newTab: 'opens in a new tab',
-    copy: 'copy username',
-    copied: 'Copied',
-    loading: 'Mining the genesis block',
-    top: 'Back to the start',
-    back: 'Back home',
+export const COPY: Record<Locale, Copy> = {
+  en: {
+    ui: {
+      skip: 'Skip to content',
+      nav: { about: 'About', journey: 'Journey', zax: 'ZAXweb3', work: 'Work', collection: 'Collection', services: 'Services', contact: 'Contact' },
+      menu: 'Menu',
+      close: 'Close menu',
+      musicOn: 'Turn music off',
+      musicOff: 'Turn music on',
+      other: 'فا',
+      otherName: 'فارسی',
+      newTab: 'opens in a new tab',
+      copied: 'Copied',
+      copyHint: 'copy username',
+      loading: 'Raising the islands',
+      top: 'Back to the start',
+      world: 'World',
+    },
+    home: {
+      kicker: 'Builder in Web3, AI & tech',
+      title: 'Sina Dali',
+      line: 'Core team at ZAXweb3. Community first, loyalty always, build forever.',
+      start: 'Start the journey',
+      contact: 'Get in touch',
+      cue: 'Scroll to fly to the next island',
+    },
+    about: {
+      title: 'Self-taught in Web3 since 2019',
+      body: 'No map and no mentor, just NFTs, markets, communities and plenty of lessons learned the expensive way. Before Web3 I worked in sales, clothing retail, real estate, customer support and tour guiding. Different jobs, one lesson that still runs everything I build:',
+      quote: 'People remember who stayed.',
+      stats: [
+        { n: '2019', label: 'on-chain since' },
+        { n: '300+', label: 'projects collaborated with' },
+        { n: '5,000+', label: 'people taught' },
+        { n: '500+', label: 'artists guided into NFTs' },
+      ],
+      cert: 'Blockchain Basics, Coursera, authorized by University at Buffalo and SUNY, November 2024',
+    },
+    journey: {
+      title: 'How I got here',
+      steps: [
+        { when: 'Before', title: 'Sales and service', text: 'Retail, real estate, support and tour guiding. A long apprenticeship in people.' },
+        { when: '2019', title: 'First on-chain', text: 'Entered Web3 and taught myself through NFTs and trading.' },
+        { when: '2022', title: 'Inside projects', text: 'Started working on collabs, whitelists and launches from the inside.' },
+        { when: '300+', title: 'Projects collaborated with', text: 'From small art drops to established NFT collections.' },
+        { when: '2024', title: 'Certified', text: 'Blockchain Basics, Coursera, University at Buffalo and SUNY.' },
+        { when: 'Now', title: 'Building', text: 'Core team at ZAXweb3, plus my own projects.' },
+      ],
+    },
+    zax: {
+      title: 'Home base: ZAXweb3',
+      body: "I'm on the ZAXweb3 core team. I run our partnerships end to end: who we work with, the terms, the launch, and what both communities get out of it.",
+      points: [
+        'Scouting, negotiating and delivering partnerships',
+        'Leading creators so every campaign speaks with one voice',
+        'Growing the community and onboarding new members',
+        'Discord operations, member support and hosting our AMAs',
+      ],
+    },
+    work: {
+      title: 'Built, not just backed',
+      body: 'Working with hundreds of projects showed me what makes one last, so I started building my own.',
+      items: [
+        { role: 'Co-founder, NFT collection', name: 'StrayKin', text: 'A pixel-art PFP collection built on one belief: every stray finds their kin. Art by DONcrypto.', links: STRAY },
+        { role: 'Builder, Web3 ecosystem', name: 'OrbitalVerse', text: 'One ecosystem, two products: OrbitalScan, a crypto intelligence hub for signals, early calls and alpha, and OrbitalMine, a gamified on-chain mining world.', links: ORBITAL },
+      ],
+    },
+    collection: {
+      title: 'My collection',
+      body: 'A few pieces from my own wallet. Every one of them came with a story.',
+      soon: 'The gallery is being hung',
+    },
+    services: {
+      title: 'Partnerships that outlast the hype',
+      items: [
+        { title: 'NFT collaborations', text: 'Partner research, outreach, negotiation and coordination. The right match, not just any match.' },
+        { title: 'Web3 marketing', text: 'Campaign plans and messaging that sound like you, backed by a partner network built over years.' },
+        { title: 'Community growth', text: 'Onboarding, events, support and Discord operations that keep people around after mint day.' },
+        { title: 'Partnerships and launches', text: 'Clear terms, coordinated announcements, creator communication and AMA hosting.' },
+      ],
+      netTitle: '300+ projects collaborated with. A few you might know:',
+      more: 'and hundreds more',
+      edu: 'Plus education and mentoring: 5,000+ taught in group sessions, 500+ artists guided into NFTs, 100+ mentored one on one.',
+    },
+    contact: {
+      title: "Let's build something together",
+      body: 'My DMs are open on X and Telegram. For Discord, copy my username.',
+      copyright: '© 2026 Sina Mokri Salmasi',
+    },
   },
-  start: {
-    kicker: 'Builder · Web3, AI & tech',
-    title: 'Sina Dali',
-    slogan: 'Community first. Loyalty always. Build forever.',
-    cue: 'Scroll to follow the blockchain',
-    boxes: [
-      { n: '01', t: 'About me', d: 'Who I am, what I build and how to reach me', cta: 'Start the journey' },
-      { n: '02', t: 'News & announcements', d: 'Web3 news, updates and the important stuff', cta: 'Read the news' },
-      { n: '03', t: 'Lessons', d: 'Web3 lessons, from first wallet to first mint', cta: 'Start learning' },
-    ],
-  },
-  newsPage: {
-    title: 'News & announcements',
-    intro: 'Web3 news, project updates and the important stuff, in my words.',
-    empty: 'The first posts are on the way. Follow me on X to catch them early.',
-    follow: 'Follow on X',
-  },
-  learnPage: {
-    title: 'Lessons',
-    intro: 'Free Web3 lessons, from your first wallet to your first mint, so you arrive informed and stay safe.',
-    topicsTitle: 'What the lessons cover',
-    topics: ['Web3 foundations', 'Wallets and security', 'Early projects and whitelists', 'NFT secondary markets', 'Trading and memecoins', 'Airdrop research', 'Spotting scams', 'Artist and career guidance'],
-    empty: 'The first lessons open here soon.',
-  },
-  builder: {
-    title: 'I build things people stay for.',
-    body: 'I’m Sina Mokri Salmasi, known on-chain as Sina Dali. A self-taught builder working across Web3, AI and tech, and a core team member at ZAXweb3.',
-  },
-  since: {
-    title: 'No map. No mentor. Since 2019.',
-    body: 'Years in sales, retail, real estate, support and tour guiding taught me people. Web3 taught me the rest, one lesson at a time.',
-    steps: [
-      { y: '2019', t: 'First steps on-chain' },
-      { y: '2021', t: 'All in on learning Web3' },
-      { y: '2022', t: 'Building inside real projects' },
-      { y: '2024', t: 'Blockchain Basics, Coursera · University at Buffalo & SUNY' },
-      { y: 'Now', t: 'Building every day' },
-    ],
-  },
-  zax: {
-    title: 'Home base.',
-    body: 'ZAXweb3 is my forever home. I’m on the core team: growing the community, hosting AMAs in our Discord and building with the people who stayed.',
-    links: ZAX,
-  },
-  work: {
-    title: 'Built, not just backed.',
-    items: [
-      { name: 'StrayKin', role: 'Co-founder', text: 'A pixel-art PFP collection built on one belief: every stray finds their kin. Art by DONcrypto.', links: STRAY },
-      { name: 'OrbitalVerse', role: 'Builder', text: 'One ecosystem, two products: OrbitalScan for signals and alpha, and OrbitalMine for gamified on-chain mining.', links: ORBITAL },
-    ],
-  },
-  network: {
-    count: '300+',
-    title: 'projects. One network.',
-    body: 'Collabs, partnerships and launches that outlast the hype. A few names you might know:',
-    more: 'and hundreds more',
-  },
-  learn: {
-    title: 'Knowledge is the only drop that never rugs.',
-    stats: [
-      { n: '5,000+', label: 'taught in group sessions' },
-      { n: '500+', label: 'artists guided into NFTs' },
-      { n: '100+', label: 'mentored one on one' },
-    ],
-    soon: 'Classrooms and live sessions open here soon.',
-  },
-  contact: {
-    title: 'Let’s build something.',
-    body: 'My DMs are open on X and Telegram. For Discord, copy my username.',
-    telegram: 'Telegram',
-    discord: 'Discord',
-    rights: '© 2026 Sina Mokri Salmasi',
-  },
-}
-
-const fa: Copy = {
-  ui: {
-    skip: 'رفتن به محتوا',
-    link: 'بلاک',
-    nav: { start: 'شروع', builder: 'بیلدر', since: '۲۰۱۹', zax: 'ZAXweb3', work: 'کارها', network: '+۳۰۰', learn: 'آموزش', contact: 'تماس' },
-    musicOn: 'موزیک روشن است، خاموش کن',
-    musicOff: 'موزیک خاموش است، روشن کن',
-    contact: 'تماس',
-    other: 'EN',
-    otherName: 'English',
-    newTab: 'در زبانه‌ی جدید باز می‌شود',
-    copy: 'کپی نام کاربری',
-    copied: 'کپی شد',
-    loading: 'در حال ماین کردن بلاک اول',
-    top: 'بازگشت به شروع',
-    back: 'بازگشت به خانه',
-  },
-  start: {
-    kicker: 'بیلدر · وب۳، هوش مصنوعی و تکنولوژی',
-    title: 'Sina Dali',
-    slogan: 'اول کامیونیتی. همیشه وفاداری. ساختن، برای همیشه.',
-    cue: 'اسکرول کن و بلاکچین را دنبال کن',
-    boxes: [
-      { n: '۰۱', t: 'درباره من', d: 'من کی هستم، چه می‌سازم و چطور با من در ارتباط باشید', cta: 'شروع سفر' },
-      { n: '۰۲', t: 'اخبار و اعلامیه‌ها', d: 'خبرهای وب۳، به‌روزرسانی‌ها و اعلامیه‌های مهم', cta: 'خواندن اخبار' },
-      { n: '۰۳', t: 'آموزش‌ها', d: 'آموزش وب۳، از اولین کیف پول تا اولین مینت', cta: 'شروع یادگیری' },
-    ],
-  },
-  newsPage: {
-    title: 'اخبار و اعلامیه‌ها',
-    intro: 'خبرهای وب۳، به‌روزرسانی پروژه‌ها و چیزهای مهم، از نگاه من.',
-    empty: 'اولین مطالب در راه است. برای اینکه زودتر ببینید، من را در X دنبال کنید.',
-    follow: 'دنبال کردن در X',
-  },
-  learnPage: {
-    title: 'آموزش‌ها',
-    intro: 'آموزش رایگان وب۳، از اولین کیف پول تا اولین مینت؛ تا آگاهانه وارد شوید و امن بمانید.',
-    topicsTitle: 'آموزش‌ها درباره‌ی چه هستند',
-    topics: ['مبانی وب۳', 'کیف پول و امنیت', 'پروژه‌های اولیه و وایت‌لیست‌ها', 'بازار ثانویه‌ی NFT', 'ترید و میم‌کوین‌ها', 'تحقیق برای ایردراپ‌ها', 'شناخت کلاهبرداری‌ها', 'راهنمایی هنرمندان و مسیر شغلی'],
-    empty: 'اولین آموزش‌ها به‌زودی همین‌جا باز می‌شوند.',
-  },
-  builder: {
-    title: 'چیزهایی می‌سازم که آدم‌ها کنارشان می‌مانند.',
-    body: 'من سینا مُکاری سلماسی هستم، در دنیای آنچین با نام Sina Dali. بیلدری خودآموخته در وب۳، هوش مصنوعی و تکنولوژی، و عضو تیم اصلی ZAXweb3.',
-  },
-  since: {
-    title: 'بدون نقشه. بدون استاد. از ۲۰۱۹.',
-    body: 'سال‌ها فروش، پوشاک، املاک، پشتیبانی و تورگردانی به من آدم‌ها را یاد داد. بقیه‌اش را وب۳ یادم داد، درس به درس.',
-    steps: [
-      { y: '۲۰۱۹', t: 'اولین قدم‌ها در آنچین' },
-      { y: '۲۰۲۱', t: 'یادگیری جدی و تمام‌وقت وب۳' },
-      { y: '۲۰۲۲', t: 'ساختن، از داخل پروژه‌های واقعی' },
-      { y: '۲۰۲۴', t: 'دوره‌ی Blockchain Basics از کورسرا · University at Buffalo و SUNY' },
-      { y: 'حالا', t: 'هر روز در حال ساختن' },
-    ],
-  },
-  zax: {
-    title: 'خانه‌ی همیشگی.',
-    body: 'ZAXweb3 خانه‌ی همیشگی من است. عضو تیم اصلی هستم: کامیونیتی را بزرگ‌تر می‌کنیم، در دیسکورد AMA برگزار می‌کنم و کنار آدم‌هایی می‌سازم که ماندند.',
-    links: ZAX,
-  },
-  work: {
-    title: 'ساختن، نه فقط حمایت.',
-    items: [
-      { name: 'StrayKin', role: 'هم‌بنیان‌گذار', text: 'یک کالکشن PFP پیکسل‌آرت با یک باور: هر سرگردانی بالاخره خانواده‌اش را پیدا می‌کند. آرت از DONcrypto.', links: STRAY },
-      { name: 'OrbitalVerse', role: 'بیلدر', text: 'یک اکوسیستم، دو محصول: OrbitalScan برای سیگنال و آلفا، و OrbitalMine برای ماینینگ آنچین به شکل بازی.', links: ORBITAL },
-    ],
-  },
-  network: {
-    count: '+۳۰۰',
-    title: 'پروژه. یک شبکه.',
-    body: 'همکاری‌ها، پارتنرشیپ‌ها و لانچ‌هایی که از هایپ ماندگارترند. چند اسمی که شاید بشناسید:',
-    more: 'و صدها پروژه‌ی دیگر',
-  },
-  learn: {
-    title: 'دانش تنها دراپی است که هیچ‌وقت راگ نمی‌شود.',
-    stats: [
-      { n: '+۵٬۰۰۰', label: 'آموزش در جلسات گروهی' },
-      { n: '+۵۰۰', label: 'هنرمند که وارد دنیای NFT شدند' },
-      { n: '+۱۰۰', label: 'منتورینگ یک‌به‌یک' },
-    ],
-    soon: 'کلاس‌ها و جلسه‌های لایو به‌زودی همین‌جا باز می‌شوند.',
-  },
-  contact: {
-    title: 'بیا با هم بسازیم.',
-    body: 'دایرکت من در X و تلگرام باز است. برای دیسکورد، نام کاربری‌ام را کپی کن.',
-    telegram: 'تلگرام',
-    discord: 'دیسکورد',
-    rights: '© ۲۰۲۶ سینا مُکاری سلماسی',
+  fa: {
+    ui: {
+      skip: 'رفتن به محتوا',
+      nav: { about: 'درباره من', journey: 'مسیر', zax: 'ZAXweb3', work: 'پروژه‌ها', collection: 'کالکشن', services: 'خدمات', contact: 'تماس' },
+      menu: 'منو',
+      close: 'بستن منو',
+      musicOn: 'خاموش کردن موسیقی',
+      musicOff: 'روشن کردن موسیقی',
+      other: 'EN',
+      otherName: 'English',
+      newTab: 'در تب جدید باز می‌شود',
+      copied: 'کپی شد',
+      copyHint: 'کپی نام کاربری',
+      loading: 'جزیره‌ها در حال بالا آمدن',
+      top: 'بازگشت به شروع',
+      world: 'دنیا',
+    },
+    home: {
+      kicker: 'بیلدر در وب۳، هوش مصنوعی و تکنولوژی',
+      title: 'Sina Dali',
+      line: 'عضو تیم اصلی ZAXweb3. اول کامیونیتی، همیشه وفاداری، ساختن برای همیشه.',
+      start: 'شروع سفر',
+      contact: 'در تماس باشیم',
+      cue: 'اسکرول کن تا به جزیره‌ی بعدی پرواز کنی',
+    },
+    about: {
+      title: 'خودآموخته در وب۳، از ۲۰۱۹',
+      body: 'بدون نقشه و بدون استاد؛ فقط NFT، بازارها، کامیونیتی‌ها و کلی درس که با هزینه‌ی خودم یاد گرفتم. قبل از وب۳ در فروش، خرده‌فروشی پوشاک، املاک، پشتیبانی مشتری و تورلیدری کار کردم. کارهای مختلف، یک درس که هنوز پشت همه‌ی چیزهایی است که می‌سازم:',
+      quote: 'آدم‌ها کسی را یادشان می‌ماند که ماند.',
+      stats: [
+        { n: '۲۰۱۹', label: 'آنچین از سال' },
+        { n: '۳۰۰+', label: 'پروژه‌ی همکاری‌شده' },
+        { n: '۵٬۰۰۰+', label: 'نفر آموزش‌دیده' },
+        { n: '۵۰۰+', label: 'هنرمند واردشده به NFT' },
+      ],
+      cert: 'Blockchain Basics از Coursera، با تأیید University at Buffalo و SUNY، نوامبر ۲۰۲۴',
+    },
+    journey: {
+      title: 'چطور به اینجا رسیدم',
+      steps: [
+        { when: 'قبل', title: 'فروش و خدمات', text: 'خرده‌فروشی، املاک، پشتیبانی و تورلیدری. یک شاگردی طولانی در شناختن آدم‌ها.' },
+        { when: '۲۰۱۹', title: 'اولین قدم آنچین', text: 'وارد وب۳ شدم و با NFT و ترید خودم را آموزش دادم.' },
+        { when: '۲۰۲۲', title: 'از داخل پروژه‌ها', text: 'کار روی کلب‌ها، وایت‌لیست‌ها و لانچ‌ها را از داخل شروع کردم.' },
+        { when: '۳۰۰+', title: 'پروژه‌ی همکاری‌شده', text: 'از دراپ‌های هنری کوچک تا کالکشن‌های NFT جاافتاده.' },
+        { when: '۲۰۲۴', title: 'مدرک', text: 'Blockchain Basics از Coursera، دانشگاه بوفالو و SUNY.' },
+        { when: 'حالا', title: 'در حال ساختن', text: 'تیم اصلی ZAXweb3، به‌علاوه‌ی پروژه‌های خودم.' },
+      ],
+    },
+    zax: {
+      title: 'خانه‌ی من: ZAXweb3',
+      body: 'عضو تیم اصلی ZAXweb3 هستم. همکاری‌هایمان را از اول تا آخر پیش می‌برم: با چه کسی کار کنیم، شرایط، لانچ، و اینکه هر دو کامیونیتی چه چیزی به دست می‌آورند.',
+      points: [
+        'پیدا کردن، مذاکره و به نتیجه رساندن همکاری‌ها',
+        'هدایت کریتورها تا هر کمپین با یک صدا حرف بزند',
+        'رشد کامیونیتی و همراهی اعضای تازه',
+        'مدیریت دیسکورد، پشتیبانی اعضا و اجرای AMAهایمان',
+      ],
+    },
+    work: {
+      title: 'ساختم، نه فقط حمایت کردم',
+      body: 'کار با صدها پروژه به من نشان داد چه چیزی یک پروژه را ماندگار می‌کند؛ برای همین پروژه‌های خودم را شروع کردم.',
+      items: [
+        { role: 'هم‌بنیان‌گذار، کالکشن NFT', name: 'StrayKin', text: 'یک کالکشن PFP پیکسلی با یک باور: هر ولگردی هم‌خانواده‌اش را پیدا می‌کند. آرت از DONcrypto.', links: STRAY },
+        { role: 'بیلدر، اکوسیستم وب۳', name: 'OrbitalVerse', text: 'یک اکوسیستم، دو محصول: OrbitalScan، مرکز اطلاعات کریپتو برای سیگنال، کال‌های زودهنگام و آلفا؛ و OrbitalMine، یک دنیای ماینینگ آنچین گیمیفای‌شده.', links: ORBITAL },
+      ],
+    },
+    collection: {
+      title: 'کالکشن من',
+      body: 'چند اثر از کیف پول خودم. هر کدام داستان خودش را دارد.',
+      soon: 'گالری در حال چیدن است',
+    },
+    services: {
+      title: 'همکاری‌هایی که از هایپ ماندگارترند',
+      items: [
+        { title: 'کلب‌های NFT', text: 'تحقیق، ارتباط، مذاکره و هماهنگی با پارتنرها. پارتنر درست، نه هر پارتنری.' },
+        { title: 'مارکتینگ وب۳', text: 'برنامه‌ی کمپین و پیام‌هایی با صدای خود شما، با پشتوانه‌ی شبکه‌ای که در طول سال‌ها ساخته شده.' },
+        { title: 'رشد کامیونیتی', text: 'آنبوردینگ، ایونت‌ها، پشتیبانی و مدیریت دیسکورد که آدم‌ها را بعد از روز مینت هم نگه می‌دارد.' },
+        { title: 'همکاری‌ها و لانچ‌ها', text: 'شرایط شفاف، اعلامیه‌های هماهنگ، ارتباط با کریتورها و اجرای AMA.' },
+      ],
+      netTitle: 'همکاری با ۳۰۰+ پروژه. چند اسم که شاید بشناسید:',
+      more: 'و صدها پروژه‌ی دیگر',
+      edu: 'به‌علاوه‌ی آموزش و منتورینگ: ۵٬۰۰۰+ نفر در جلسه‌های گروهی، ۵۰۰+ هنرمند واردشده به NFT، ۱۰۰+ منتورینگ یک‌به‌یک.',
+    },
+    contact: {
+      title: 'بیایید با هم چیزی بسازیم',
+      body: 'دایرکت‌هایم در X و تلگرام باز است. برای دیسکورد، نام کاربری‌ام را کپی کنید.',
+      copyright: '© ۲۰۲۶ سینا مکاری سلماسی',
+    },
   },
 }
-
-export const COPY: Record<Locale, Copy> = { en, fa }

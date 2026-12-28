@@ -4,7 +4,7 @@ import { COPY, LOCALES, dirOf, isLocale } from '@/lib/i18n'
 import Header from '@/components/Header'
 import '../globals.css'
 
-export const viewport: Viewport = { themeColor: '#07080c' }
+export const viewport: Viewport = { themeColor: '#bfe3ff' }
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://sinams.com'),
@@ -30,10 +30,9 @@ export default async function LocaleLayout({ children, params }: { children: Rea
           rel="stylesheet"
           href="https://fonts.googleapis.com/css2?family=Tektur:wght@400;500;600;700;800&family=Sora:wght@300;400;500;600&family=Vazirmatn:wght@300;400;500;700;800&display=swap"
         />
-        <link rel="preload" href="/env/sunset.hdr" as="fetch" crossOrigin="anonymous" />
       </head>
       <body>
-        <a className="skip" href="#builder">{COPY[locale].ui.skip}</a>
+        <a className="skip" href="#about">{COPY[locale].ui.skip}</a>
         <Header locale={locale} />
         <main id="main">{children}</main>
       </body>
