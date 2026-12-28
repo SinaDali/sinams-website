@@ -4,3 +4,7 @@ next-env.d.ts
 *.tsbuildinfo
 .env*
 .vercel
+
+# originals dropped in by Sina (optimized copies go to public/)
+images-inbox/*
+!images-inbox/notes.txt

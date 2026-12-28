@@ -1,0 +1,7 @@
+Put your images in this folder, then write one line per image below, saying what it is.
+For example:
+  bayc-1234.png = an NFT I hold, Bored Ape #1234
+  straykin-01.png = StrayKin art
+  me-stage.jpg = photo of me at an event, for the About section
+
+Your lines:
