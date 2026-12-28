@@ -21,7 +21,7 @@ const num = (v: string, word: string) => (/[\u0600-\u06FF]/.test(word) ? v.repla
 function Tag({ n, label, word }: { n: number; label: string; word: string }) {
   return (
     <p className="tag" data-anim="tag">
-      <svg className="tag-link" width="22" height="14" viewBox="0 0 22 14" aria-hidden="true"><rect x="1" y="1" width="20" height="12" rx="6" /></svg>
+      <svg className="tag-link" width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><rect x="1" y="1" width="12" height="12" rx="2" /></svg>
       <span>{word} {num(String(n).padStart(2, '0'), word)}</span>
       <span className="tag-sep" aria-hidden="true" />
       <span>{label}</span>
@@ -42,6 +42,18 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
             <p className="kicker" data-anim="scramble">{c.start.kicker}</p>
             <h1 id="h-start" className="hero-title" dir="ltr" data-anim="chars">{c.start.title}</h1>
             <p className="slogan" data-anim="words">{c.start.slogan}</p>
+            <ul className="doors" data-anim="list">
+              {c.start.boxes.map((b, k) => (
+                <li key={b.n}>
+                  <a className="door" href={k === 0 ? '#builder' : `/${locale}/${k === 1 ? 'news' : 'learn'}`} data-goto={k === 0 ? 1 : undefined}>
+                    <span className="door-n">{b.n}</span>
+                    <span className="door-t">{b.t}</span>
+                    <span className="door-d">{b.d}</span>
+                    <span className="door-cta">{b.cta}<svg className="icon" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg></span>
+                  </a>
+                </li>
+              ))}
+            </ul>
             <p className="cue" data-anim="fade"><span className="cue-line" aria-hidden="true" />{c.start.cue}</p>
           </div>
         </div>

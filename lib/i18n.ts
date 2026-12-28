@@ -54,8 +54,11 @@ type Copy = {
     copied: string
     loading: string
     top: string
+    back: string
   }
-  start: { kicker: string; title: string; slogan: string; cue: string }
+  start: { kicker: string; title: string; slogan: string; cue: string; boxes: { n: string; t: string; d: string; cta: string }[] }
+  newsPage: { title: string; intro: string; empty: string; follow: string }
+  learnPage: { title: string; intro: string; topicsTitle: string; topics: string[]; empty: string }
   builder: { title: string; body: string }
   since: { title: string; body: string; steps: { y: string; t: string }[] }
   zax: { title: string; body: string; links: Link[] }
@@ -68,7 +71,7 @@ type Copy = {
 const en: Copy = {
   ui: {
     skip: 'Skip to content',
-    link: 'Link',
+    link: 'Block',
     nav: { start: 'Start', builder: 'Builder', since: '2019', zax: 'ZAXweb3', work: 'Work', network: '300+', learn: 'Learn', contact: 'Contact' },
     musicOn: 'Music on, turn off',
     musicOff: 'Music off, turn on',
@@ -78,14 +81,33 @@ const en: Copy = {
     newTab: 'opens in a new tab',
     copy: 'copy username',
     copied: 'Copied',
-    loading: 'Forging the chain',
+    loading: 'Mining the genesis block',
     top: 'Back to the start',
+    back: 'Back home',
   },
   start: {
     kicker: 'Builder · Web3, AI & tech',
     title: 'Sina Dali',
     slogan: 'Community first. Loyalty always. Build forever.',
-    cue: 'Scroll to follow the chain',
+    cue: 'Scroll to follow the blockchain',
+    boxes: [
+      { n: '01', t: 'About me', d: 'Who I am, what I build and how to reach me', cta: 'Start the journey' },
+      { n: '02', t: 'News & announcements', d: 'Web3 news, updates and the important stuff', cta: 'Read the news' },
+      { n: '03', t: 'Lessons', d: 'Web3 lessons, from first wallet to first mint', cta: 'Start learning' },
+    ],
+  },
+  newsPage: {
+    title: 'News & announcements',
+    intro: 'Web3 news, project updates and the important stuff, in my words.',
+    empty: 'The first posts are on the way. Follow me on X to catch them early.',
+    follow: 'Follow on X',
+  },
+  learnPage: {
+    title: 'Lessons',
+    intro: 'Free Web3 lessons, from your first wallet to your first mint, so you arrive informed and stay safe.',
+    topicsTitle: 'What the lessons cover',
+    topics: ['Web3 foundations', 'Wallets and security', 'Early projects and whitelists', 'NFT secondary markets', 'Trading and memecoins', 'Airdrop research', 'Spotting scams', 'Artist and career guidance'],
+    empty: 'The first lessons open here soon.',
   },
   builder: {
     title: 'I build things people stay for.',
@@ -141,7 +163,7 @@ const en: Copy = {
 const fa: Copy = {
   ui: {
     skip: 'رفتن به محتوا',
-    link: 'حلقه',
+    link: 'بلاک',
     nav: { start: 'شروع', builder: 'بیلدر', since: '۲۰۱۹', zax: 'ZAXweb3', work: 'کارها', network: '+۳۰۰', learn: 'آموزش', contact: 'تماس' },
     musicOn: 'موزیک روشن است، خاموش کن',
     musicOff: 'موزیک خاموش است، روشن کن',
@@ -151,14 +173,33 @@ const fa: Copy = {
     newTab: 'در زبانه‌ی جدید باز می‌شود',
     copy: 'کپی نام کاربری',
     copied: 'کپی شد',
-    loading: 'زنجیر در حال ساخته شدن',
+    loading: 'در حال ماین کردن بلاک اول',
     top: 'بازگشت به شروع',
+    back: 'بازگشت به خانه',
   },
   start: {
     kicker: 'بیلدر · وب۳، هوش مصنوعی و تکنولوژی',
     title: 'Sina Dali',
     slogan: 'اول کامیونیتی. همیشه وفاداری. ساختن، برای همیشه.',
-    cue: 'اسکرول کن و زنجیر را دنبال کن',
+    cue: 'اسکرول کن و بلاکچین را دنبال کن',
+    boxes: [
+      { n: '۰۱', t: 'درباره من', d: 'من کی هستم، چه می‌سازم و چطور با من در ارتباط باشید', cta: 'شروع سفر' },
+      { n: '۰۲', t: 'اخبار و اعلامیه‌ها', d: 'خبرهای وب۳، به‌روزرسانی‌ها و اعلامیه‌های مهم', cta: 'خواندن اخبار' },
+      { n: '۰۳', t: 'آموزش‌ها', d: 'آموزش وب۳، از اولین کیف پول تا اولین مینت', cta: 'شروع یادگیری' },
+    ],
+  },
+  newsPage: {
+    title: 'اخبار و اعلامیه‌ها',
+    intro: 'خبرهای وب۳، به‌روزرسانی پروژه‌ها و چیزهای مهم، از نگاه من.',
+    empty: 'اولین مطالب در راه است. برای اینکه زودتر ببینید، من را در X دنبال کنید.',
+    follow: 'دنبال کردن در X',
+  },
+  learnPage: {
+    title: 'آموزش‌ها',
+    intro: 'آموزش رایگان وب۳، از اولین کیف پول تا اولین مینت؛ تا آگاهانه وارد شوید و امن بمانید.',
+    topicsTitle: 'آموزش‌ها درباره‌ی چه هستند',
+    topics: ['مبانی وب۳', 'کیف پول و امنیت', 'پروژه‌های اولیه و وایت‌لیست‌ها', 'بازار ثانویه‌ی NFT', 'ترید و میم‌کوین‌ها', 'تحقیق برای ایردراپ‌ها', 'شناخت کلاهبرداری‌ها', 'راهنمایی هنرمندان و مسیر شغلی'],
+    empty: 'اولین آموزش‌ها به‌زودی همین‌جا باز می‌شوند.',
   },
   builder: {
     title: 'چیزهایی می‌سازم که آدم‌ها کنارشان می‌مانند.',

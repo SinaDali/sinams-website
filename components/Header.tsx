@@ -42,8 +42,8 @@ export default function Header({ locale }: { locale: Locale }) {
 
   return (
     <header className="top">
-      <a className="brand" href="#start" data-goto="0">
-        <span className="mark" aria-hidden="true"><i /><i /></span>
+      <a className="brand" href={`/${locale}#start`} data-goto="0">
+        <span className="mark" aria-hidden="true"><i /><i /><i /></span>
         <span dir="ltr">Sina Dali</span>
       </a>
       <div className="tools">
@@ -52,7 +52,7 @@ export default function Header({ locale }: { locale: Locale }) {
         <button className={`tool music${on ? ' on' : ''}`} type="button" onClick={toggle} aria-pressed={on} aria-label={on ? c.musicOn : c.musicOff}>
           <span className="bars" aria-hidden="true"><i /><i /><i /><i /></span>
         </button>
-        <a className="tool solid" href="#contact" data-goto="7">{c.contact}</a>
+        <a className="tool solid" href={`/${locale}#contact`} data-goto="7">{c.contact}</a>
       </div>
     </header>
   )

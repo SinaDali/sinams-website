@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { animate, createDrawable, createTimeline, onScroll, scrambleText, splitText, stagger } from 'animejs'
+import Lenis from 'lenis'
 import { CHAPTER_IDS, COPY, type Locale } from '@/lib/i18n'
 import { STATIONS } from './scene'
 
@@ -20,6 +21,9 @@ export default function Experience({ locale }: { locale: Locale }) {
     const mobile = window.innerWidth < 900
     const sections = Array.from(document.querySelectorAll<HTMLElement>('.ch'))
     const cleanups: (() => void)[] = []
+    // smooth, weighted scrolling
+    const lenis = reduced ? null : new Lenis({ lerp: 0.075, wheelMultiplier: 0.9, touchMultiplier: 1.4 })
+    if (lenis) cleanups.push(() => lenis.destroy())
     let raf = 0
     let scene: Awaited<ReturnType<typeof import('./scene')['createScene']>> | null = null
     let intro = reduced ? 1 : 0
@@ -91,14 +95,12 @@ export default function Experience({ locale }: { locale: Locale }) {
 
     // ---- scroll → station ----
     let station = 0, stationTarget = 0
-    const locals = new Array(STATIONS).fill(0)
     const measure = () => {
       const y = window.scrollY, vh = window.innerHeight
       let st = 0
       sections.forEach((sec, i) => {
         const top = sec.offsetTop, h = sec.offsetHeight
         const f = clamp((y - top) / Math.max(1, h - vh))
-        locals[i] = clamp((y - top + vh) / (h + vh))
         if (y >= top - vh * 0.001) st = i + (i < STATIONS - 1 ? clamp((f - 0.5) / 0.5) : 0)
         // the words leave before the camera does
         const txt = sec.querySelector<HTMLElement>('.txt')
@@ -120,7 +122,9 @@ export default function Experience({ locale }: { locale: Locale }) {
     const goto = (i: number) => {
       const sec = sections[i]
       if (!sec) return
-      window.scrollTo({ top: sec.offsetTop + (i === 0 ? 0 : window.innerHeight * 0.05), behavior: reduced ? 'auto' : 'smooth' })
+      const top = sec.offsetTop + (i === 0 ? 0 : window.innerHeight * 0.05)
+      if (lenis) lenis.scrollTo(top, { duration: 1.8 })
+      else window.scrollTo({ top, behavior: reduced ? 'auto' : 'smooth' })
       const h = sec.querySelector<HTMLElement>('h1, h2')
       if (h) { h.setAttribute('tabindex', '-1'); setTimeout(() => h.focus({ preventScroll: true }), reduced ? 0 : 900) }
     }
@@ -168,8 +172,9 @@ export default function Experience({ locale }: { locale: Locale }) {
         raf = requestAnimationFrame(tick)
         const dt = Math.min(0.05, (now - last) / 1000)
         last = now
-        station += (stationTarget - station) * (reduced ? 1 : 1 - Math.exp(-dt * 3.2))
-        const hex = scene!.render((now - t0) / 1000, station, locals, intro)
+        lenis?.raf(now)
+        station += (stationTarget - station) * (reduced ? 1 : 1 - Math.exp(-dt * 2.6))
+        const hex = scene!.render((now - t0) / 1000, dt, station, intro)
         document.documentElement.style.setProperty('--accent', '#' + hex)
         const act = Math.round(station)
         if (act !== shownActive) { shownActive = act; setActive(act) }
@@ -194,7 +199,7 @@ export default function Experience({ locale }: { locale: Locale }) {
     <>
       <canvas ref={canvasRef} className="stage" aria-hidden="true" />
       <div className={`loader${loaded ? ' gone' : ''}`} aria-hidden={loaded} role="status" aria-label={c.loading}>
-        <svg width="120" height="72" viewBox="0 0 120 72" aria-hidden="true"><rect className="loader-link" x="4" y="4" width="112" height="64" rx="32" /></svg>
+        <svg width="96" height="96" viewBox="0 0 96 96" aria-hidden="true"><rect className="loader-link" x="6" y="6" width="84" height="84" rx="6" /></svg>
         <p><span className="loader-pct">000</span><span>{c.loading}</span></p>
       </div>
       <nav className="chainnav" aria-label="Chapters">
@@ -202,8 +207,8 @@ export default function Experience({ locale }: { locale: Locale }) {
           {CHAPTER_IDS.map((id, i) => (
             <li key={id}>
               <a href={`#${id}`} data-goto={i} aria-current={active === i ? 'step' : undefined} className={i < active ? 'past' : undefined}>
-                <svg width="26" height="16" viewBox="0 0 26 16" aria-hidden="true" style={{ transform: i % 2 ? 'rotate(90deg) scale(.7)' : undefined }}>
-                  <rect x="1.5" y="1.5" width="23" height="13" rx="6.5" />
+                <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+                  <rect x="2" y="2" width="12" height="12" rx="2" />
                 </svg>
                 <span className="lbl">{c.nav[id]}</span>
               </a>
