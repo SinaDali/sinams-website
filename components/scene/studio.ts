@@ -2,6 +2,7 @@
 import * as THREE from 'three'
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
 import type { Piece } from '@/lib/gallery'
+import type { Grip } from './grip'
 
 export type Keep = <T extends { dispose: () => void }>(x: T) => T
 export type Studio = ReturnType<typeof createStudio>
@@ -14,8 +15,8 @@ export type Frame = {
   my: number
   at: THREE.Vector3 | null // pointer on the scene's own z = 0 plane, null on touch screens
 }
-/** A scene centred on its origin. `size` is the half width and half height that must stay visible. */
-export type Scene = { group: THREE.Group; size: [number, number]; tilt: number; update: (f: Frame) => void }
+/** A scene centred on its origin. `size` is the half width and half height that must stay visible. `grips` can be turned by hand. */
+export type Scene = { group: THREE.Group; size: [number, number]; tilt: number; grips?: Grip[]; update: (f: Frame) => void }
 
 const clamp = (v: number) => Math.max(0, Math.min(1, v))
 /** Arrival of the k-th object of a scene: each one starts a little after the one before. */

@@ -1,6 +1,7 @@
 // About: "no map and no mentor", so a compass. Its needle follows the pointer,
-// and the jobs that came before Web3 float around it.
+// and the jobs that came before Web3 float around it. Turn it by hand to read the engraving on its back.
 import * as THREE from 'three'
+import { createGrip } from './grip'
 import { settle, type Keep, type Scene, type Studio } from './studio'
 
 const R = 3.5
@@ -41,6 +42,31 @@ function dial() {
   return c
 }
 
+/** The engraving on the back: a ring of words around a star. */
+function engraving() {
+  const S = 768, c = document.createElement('canvas')
+  c.width = c.height = S
+  const x = c.getContext('2d')!
+  const bg = x.createRadialGradient(S * 0.4, S * 0.34, 0, S / 2, S / 2, S / 2)
+  bg.addColorStop(0, '#fffaf4'); bg.addColorStop(0.7, '#ffe9dc'); bg.addColorStop(1, '#f6c4b4')
+  x.fillStyle = bg
+  x.fillRect(0, 0, S, S)
+  x.translate(S / 2, S / 2)
+  x.strokeStyle = x.fillStyle = '#a8480a'
+  x.lineWidth = 4
+  ;[0.46, 0.33].forEach((r) => { x.beginPath(); x.arc(0, 0, S * r, 0, 7); x.stroke() })
+  x.font = `700 ${S * 0.066}px Tektur`
+  x.textAlign = 'center'
+  x.textBaseline = 'middle'
+  const words = 'SINA DALI ✦ BUILD FOREVER ✦ '
+  ;[...words].forEach((ch, k) => {
+    x.save(); x.rotate((k / words.length) * Math.PI * 2 - 0.95); x.fillText(ch, 0, -S * 0.395); x.restore()
+  })
+  x.font = `700 ${S * 0.17}px Tektur`
+  x.fillText('2019', 0, S * 0.01)
+  return c
+}
+
 /** Half of a needle: a long four-sided blade along +y. */
 function blade(len: number, w: number, d: number) {
   const g = new THREE.BufferGeometry()
@@ -73,6 +99,10 @@ export function createAbout(studio: Studio, keep: Keep, jobs: string[]): Scene {
   add(new THREE.TorusGeometry(R + 0.42, 0.07, 16, 128), studio.gold, 0.1)
   const back = add(new THREE.CylinderGeometry(R + 0.1, R - 0.5, 0.5, 96), studio.pearl, -0.27)
   back.rotation.x = Math.PI / 2
+  const etched = keep(new THREE.CanvasTexture(engraving()))
+  etched.colorSpace = THREE.SRGBColorSpace
+  etched.anisotropy = studio.aniso
+  add(new THREE.CircleGeometry(R - 0.62, 64), keep(new THREE.MeshBasicMaterial({ map: etched, toneMapped: false })), -0.53).rotation.y = Math.PI
   // crown and loop on top, like a pocket compass
   const crown = add(new THREE.CylinderGeometry(0.3, 0.36, 0.5, 32), studio.gold, 0.05)
   crown.position.y = R + 0.72
@@ -95,15 +125,19 @@ export function createAbout(studio: Studio, keep: Keep, jobs: string[]): Scene {
     return { g, at: SPOTS[k % SPOTS.length] }
   })
 
+  const grip = createGrip(keep, group, [R + 0.5, R + 0.5, 1.2], { home: true })
+
   let angle = 2.5, speed = 0
   return {
     group,
     size: [5.5, 5.1],
     tilt: 0.06,
+    grips: [grip],
     update({ t, dt, a, mx, my, at }) {
       const s = settle(a)
+      grip.step(dt)
       body.scale.setScalar(0.7 + s * 0.3)
-      body.rotation.set(-0.16 + my * 0.3, -0.24 + mx * 0.5 + (1 - s) * 1.4 + Math.sin(t * 0.35) * 0.06, 0.05)
+      body.rotation.set(-0.16 + my * 0.3 + grip.x, -0.24 + grip.y + mx * 0.5 + (1 - s) * 1.4 + Math.sin(t * 0.35) * 0.06, 0.05)
       // a real needle: it overshoots, swings back and settles
       const goal = at ? Math.atan2(-at.x, at.y) : Math.sin(t * 0.32) * 0.75 + Math.sin(t * 0.83) * 0.2
       const gap = Math.atan2(Math.sin(goal - angle), Math.cos(goal - angle))

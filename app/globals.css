@@ -22,6 +22,7 @@ button { font: inherit; color: inherit; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .icon { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: none; }
 :focus-visible { outline: 3px solid #3d6bff; outline-offset: 3px; border-radius: 10px; }
+[tabindex='-1']:focus { outline: none; }
 .skip { position: fixed; top: 12px; inset-inline-start: 12px; z-index: 50; padding: 10px 16px; border-radius: 12px; background: #fff; transform: translateY(-160%); text-decoration: none; }
 .skip:focus { transform: none; }
 
@@ -69,6 +70,15 @@ html[dir='rtl'] .top { padding: 8px 18px 8px 8px; }
 .w + .w { margin-top: 30vh; }
 .w.left { justify-content: flex-start; }
 .w.right { justify-content: flex-end; }
+/* some objects in the sky can be turned by hand */
+.w { touch-action: pan-y pinch-zoom; }
+.can-hold .w { cursor: grab; }
+.can-hold .card { cursor: auto; }
+.holding, .holding * { cursor: grabbing !important; user-select: none; -webkit-user-select: none; }
+.hint { position: absolute; bottom: 3vh; inset-inline-start: 29vw; display: none; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 99px; background: rgba(255, 255, 255, .7); font-size: 13px; font-weight: 500; color: var(--ink2); white-space: nowrap; transform: translateX(-50%); transition: opacity .5s var(--ease); pointer-events: none; }
+html[dir='rtl'] .hint { transform: translateX(50%); }
+.webgl .hint { display: flex; }
+.has-held .hint { opacity: 0; }
 .card { width: min(540px, 100%); padding: 32px; border-radius: 26px; background: var(--card); backdrop-filter: blur(18px) saturate(1.5); -webkit-backdrop-filter: blur(18px) saturate(1.5); box-shadow: 0 24px 60px rgba(40, 60, 110, .14), inset 0 1px 0 rgba(255, 255, 255, .9); }
 .card > * + * { margin-top: 16px; }
 .card h2 { font: 700 clamp(28px, 2.7vw, 40px)/1.12 var(--head); letter-spacing: -.005em; text-wrap: balance; }
@@ -173,7 +183,12 @@ html[lang='fa'] .show-head h2 { font-weight: 800; line-height: 1.4; }
 .foot { display: flex; justify-content: space-between; gap: 12px; padding-top: 8px; font-size: 13px; color: var(--ink3); }
 .foot a { color: var(--ink2); }
 
+/* no 3D on this device: stills of the same scenes (made by scripts/stills.mjs) */
 .no-webgl .stage { background: linear-gradient(#8ec9ff, #ffe0cf); }
+.no-webgl .stage::before { content: ''; position: absolute; inset: 0; background: url('/stills/sky.webp') center / cover; }
+.no-webgl .stage canvas { visibility: hidden; }
+.no-webgl .hero::before { content: ''; position: absolute; inset: 0; z-index: -1; background: url('/stills/home.webp') center / cover; -webkit-mask: linear-gradient(#000 80%, transparent); mask: linear-gradient(#000 80%, transparent); }
+.no-webgl .name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 
 /* ---------- small screens ---------- */
 @media (max-width: 1100px) {
@@ -192,7 +207,11 @@ html[lang='fa'] .show-head h2 { font-weight: 800; line-height: 1.4; }
   .w + .w { margin-top: 20vh; }
   .w.hero { padding: 58vh 20px 78px; }
   .hero-copy .lead { font-size: 17px; }
+  #about { padding-top: 51vh; }
+  .hint { top: 45vh; bottom: auto; inset-inline-start: 50%; padding: 6px 12px; font-size: 12px; }
   .w.show { padding: 88px 14px 28px; }
+  .no-webgl .stage::before { background-image: url('/stills/sky-tall.webp'); }
+  .no-webgl .hero::before { background-image: url('/stills/home-tall.webp'); background-position: center top; }
   .show-head p { font-size: 15px; }
   .gallery-bar { width: 100%; }
   .plate { flex: 1; min-width: 0; gap: 8px; }

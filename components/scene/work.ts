@@ -2,6 +2,7 @@
 import * as THREE from 'three'
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
 import type { Piece } from '@/lib/gallery'
+import { createGrip } from './grip'
 import { settle, type Keep, type Scene, type Studio } from './studio'
 
 const FRAME = new THREE.Vector3(-2.3, -1.15, 1.4)
@@ -60,6 +61,7 @@ export function createWork(studio: Studio, keep: Keep, o: { mobile: boolean; str
   })
   system.add(planet, rings)
   group.add(system)
+  const grip = createGrip(keep, system, [2.1, 1.75, 1.75])
   const verse = studio.plaque('OrbitalVerse', 0.8, '#1f45c9')
   group.add(verse.g)
 
@@ -87,7 +89,8 @@ export function createWork(studio: Studio, keep: Keep, o: { mobile: boolean; str
     group,
     size: [5.2, 4.7],
     tilt: 0.05,
-    update({ t, a, mx, my }) {
+    grips: [grip],
+    update({ t, dt, a, mx, my }) {
       const f = settle(a), g = settle(a, 2)
       frame.position.copy(FRAME)
       frame.position.x -= (1 - f) * 7
@@ -101,8 +104,9 @@ export function createWork(studio: Studio, keep: Keep, o: { mobile: boolean; str
       system.position.copy(PLANET)
       system.position.x += (1 - g) * 7
       system.position.y += Math.sin(t * 0.5 + 1.5) * 0.12
-      planet.rotation.y = t * 0.16
-      rings.rotation.set(1.25 + my * 0.3, 0.3 + mx * 0.4, 0)
+      grip.step(dt)
+      planet.rotation.set(grip.x, t * 0.16 + grip.y, 0.35)
+      rings.rotation.set(1.25 + my * 0.3 + grip.x, 0.3 + mx * 0.4, grip.y * 0.4)
       moons.forEach((m, k) => { const w = t * (0.55 - k * 0.9) + k * 2; const r = k ? 2.62 : 2.15; m.position.set(Math.cos(w) * r, Math.sin(w) * r, 0) })
       verse.g.position.set(PLANET.x + 0.15, PLANET.y - 2.6 + Math.sin(t * 0.5 + 1) * 0.08, PLANET.z + 1.6)
       verse.g.rotation.y = -0.16 + mx * 0.4

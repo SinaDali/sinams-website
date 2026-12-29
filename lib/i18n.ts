@@ -54,6 +54,7 @@ type Copy = {
     copied: string
     copyHint: string
     loading: string
+    spin: string
     top: string
     world: string
   }
@@ -82,6 +83,7 @@ export const COPY: Record<Locale, Copy> = {
       copied: 'Copied',
       copyHint: 'copy username',
       loading: 'Opening the gallery',
+      spin: 'Drag it to turn it',
       top: 'Back to the start',
       world: 'World',
     },
@@ -176,6 +178,7 @@ export const COPY: Record<Locale, Copy> = {
       copied: 'کپی شد',
       copyHint: 'کپی نام کاربری',
       loading: 'گالری در حال باز شدن',
+      spin: 'بگیر و بچرخان',
       top: 'بازگشت به شروع',
       world: 'دنیا',
     },

@@ -6,6 +6,7 @@ import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPa
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js'
 import type { Piece } from '@/lib/gallery'
 import { bakeClouds } from './clouds'
+import type { Grip } from './grip'
 import { createStudio, type Frame, type Scene } from './studio'
 import { createHome } from './home'
 import { createAbout } from './about'
@@ -37,6 +38,8 @@ type Opts = {
   canvas: HTMLCanvasElement
   mobile: boolean
   reduced: boolean
+  intro: boolean // open with the name coming together inside a cloud
+  lite: boolean // the graphics context was lost before: go easy on memory
   sides: number[] // per world: 0 = card on the left, 1 = card on the right
   fontFamily: string
   journey: string[]
@@ -57,7 +60,7 @@ function rng(seed: number) {
 
 export function createSky(o: Opts) {
   const renderer = new THREE.WebGLRenderer({ canvas: o.canvas, antialias: true, stencil: true, powerPreference: 'high-performance' })
-  let pr = Math.min(window.devicePixelRatio, o.mobile ? 1.5 : 1.75)
+  let pr = Math.min(window.devicePixelRatio, o.lite ? 1 : o.mobile ? 1.5 : 1.75)
   renderer.setPixelRatio(pr)
   renderer.setSize(window.innerWidth, window.innerHeight)
   renderer.toneMapping = THREE.NoToneMapping
@@ -134,7 +137,7 @@ export function createSky(o: Opts) {
 
   const studio = createStudio(renderer, keep, o.mobile, o.fontFamily)
   const ownArt = [...o.collection, o.straykin].filter((p) => p.src)
-  const home = createHome(studio, keep, { mobile: o.mobile, reduced: o.reduced, art: ownArt })
+  const home = createHome(studio, keep, { mobile: o.mobile, reduced: o.reduced, intro: o.intro, art: ownArt, clouds: cloudMats.map((m) => m.map!) })
   const gallery = createCollection(studio, keep, { mobile: o.mobile, reduced: o.reduced, pieces: o.collection })
   const beside: Record<number, Scene> = {
     1: createAbout(studio, keep, o.jobs),
@@ -144,6 +147,7 @@ export function createSky(o: Opts) {
     6: createServices(studio, keep, { mobile: o.mobile, names: o.allies }),
     7: createContact(studio, keep, o.mobile),
   }
+  for (const i in beside) beside[i].grips?.forEach((g) => { g.calm = o.reduced })
   for (let i = 0; i < WORLD_COUNT; i++) {
     if (i === HOME) addWorld(i, home.group, -13)
     else if (i === GALLERY) addWorld(i, gallery.group, -9)
@@ -201,6 +205,49 @@ export function createSky(o: Opts) {
     mouse.x = e.clientX / window.innerWidth - 0.5; mouse.y = e.clientY / window.innerHeight - 0.5
   }
   window.addEventListener('pointermove', onMove, { passive: true })
+
+  // ---------- turning things by hand ----------
+  const root = document.documentElement
+  let held: Grip | null = null, hand = -1, hx = 0, hy = 0
+  const gripAt = (x: number, y: number) => {
+    const i = Math.round(world), grips = beside[i]?.grips
+    if (!grips || Math.abs(world - i) > 0.2) return null
+    caster.setFromCamera(spot2.set((x / window.innerWidth) * 2 - 1, 1 - (y / window.innerHeight) * 2), camera)
+    const first = caster.intersectObjects(grips.map((g) => g.hit), false)[0]
+    return first ? grips.find((g) => g.hit === first.object)! : null
+  }
+  const spot2 = new THREE.Vector2()
+  const over = { x: 0, y: 0, free: false } // the mouse, and whether it is over the scene and not over a card
+  const onHover = (e: PointerEvent) => {
+    if (e.pointerId === hand && held) {
+      const k = 5.5 / Math.min(window.innerWidth, window.innerHeight)
+      held.pull((e.clientX - hx) * k, (e.clientY - hy) * k)
+      hx = e.clientX; hy = e.clientY
+      return
+    }
+    over.x = e.clientX; over.y = e.clientY
+    over.free = e.pointerType !== 'touch' && onScene(e)
+  }
+  const onScene = (e: PointerEvent) => e.target instanceof Element && !e.target.closest('a, button, .card, .top')
+  const onDown = (e: PointerEvent) => {
+    if (held || e.button !== 0 || !onScene(e)) return
+    held = gripAt(e.clientX, e.clientY)
+    if (!held) return
+    held.held = true
+    hand = e.pointerId; hx = e.clientX; hy = e.clientY
+    root.classList.add('holding', 'has-held')
+  }
+  const letGo = (e?: Event) => {
+    if (!held || (e instanceof PointerEvent && e.pointerId !== hand)) return
+    held.held = false
+    held = null
+    root.classList.remove('holding')
+  }
+  window.addEventListener('pointermove', onHover, { passive: true })
+  window.addEventListener('pointerdown', onDown)
+  window.addEventListener('pointerup', letGo)
+  window.addEventListener('pointercancel', letGo)
+  window.addEventListener('blur', letGo)
   // a tap on the gallery: tell React which piece was hit
   const pick = (v: THREE.Vector2) => {
     if (Math.abs(world - GALLERY) > 0.25) return -1
@@ -217,7 +264,7 @@ export function createSky(o: Opts) {
 
   // Bloom only catches light brighter than white: glints on metal, glass edges and the sun.
   let composer: EffectComposer | null = null
-  if (!o.mobile) {
+  if (!o.mobile && !o.lite) {
     const rt = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: 4, stencilBuffer: true, resolveDepthBuffer: false, resolveStencilBuffer: false })
     composer = keep(new EffectComposer(renderer, rt))
     composer.setPixelRatio(pr)
@@ -240,7 +287,7 @@ export function createSky(o: Opts) {
 
   let slow = 0
   const adapt = (dt: number) => {
-    slow = dt > 0.028 ? slow + 1 : Math.max(0, slow - 1)
+    slow = dt > 0.028 ? slow + (dt >= 0.05 ? 3 : 1) : Math.max(0, slow - 1)
     if (slow > 50 && pr > 0.75) { pr = Math.max(0.75, pr - 0.25); renderer.setPixelRatio(pr); composer?.setPixelRatio(pr); slow = 0 }
   }
 
@@ -248,6 +295,9 @@ export function createSky(o: Opts) {
 
   return {
     resize,
+    scene,
+    /** The sharpness is already as low as it goes. */
+    get lowest() { return pr <= 0.75 },
     /** s: continuous world index. Returns how much of the white veil to show (0..1) and its colour. */
     render(t: number, dt: number, s: number) {
       if (!Number.isFinite(dt) || dt < 0) dt = 0.016
@@ -322,6 +372,7 @@ export function createSky(o: Opts) {
         frame.at = at
         update(frame)
       }
+      root.classList.toggle('can-hold', !held && over.free && !!gripAt(over.x, over.y))
       if (s < 1) {
         caster.setFromCamera(ndc, camera)
         home.update(t, dt, s, ndc.x < 2 ? caster.ray : null)
@@ -338,6 +389,13 @@ export function createSky(o: Opts) {
     },
     dispose() {
       window.removeEventListener('pointermove', onMove)
+      letGo()
+      root.classList.remove('can-hold')
+      window.removeEventListener('pointermove', onHover)
+      window.removeEventListener('pointerdown', onDown)
+      window.removeEventListener('pointerup', letGo)
+      window.removeEventListener('pointercancel', letGo)
+      window.removeEventListener('blur', letGo)
       window.removeEventListener('gallery', onGallery)
       window.removeEventListener('gallery-tap', onTap)
       trash.forEach((d) => d.dispose())

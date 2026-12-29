@@ -6,11 +6,14 @@ import '../globals.css'
 
 export const viewport: Viewport = { themeColor: '#bfe3ff' }
 
+const share = { url: '/share.jpg', width: 1200, height: 630, alt: 'The name Sina Dali in chrome letters above the clouds, with framed art floating around it' }
+
 export const metadata: Metadata = {
   metadataBase: new URL('https://sinams.com'),
   title: 'Sina Dali · Builder in Web3, AI & tech',
   description: 'Sina Dali (Sina Mokri Salmasi): self-taught builder in Web3, AI and tech since 2019, core team at ZAXweb3, 300+ projects collaborated with.',
-  openGraph: { title: 'Sina Dali', description: 'Community first. Loyalty always. Build forever.', url: 'https://sinams.com' },
+  openGraph: { title: 'Sina Dali', description: 'Community first. Loyalty always. Build forever.', url: 'https://sinams.com', siteName: 'Sina Dali', type: 'website', images: [share] },
+  twitter: { card: 'summary_large_image', images: [share] },
   alternates: { languages: Object.fromEntries(LOCALES.map((l) => [l, `/${l}`])) },
 }
 

@@ -83,7 +83,9 @@ export default function Sky({ locale, sides }: { locale: Locale; sides: number[]
     measure()
     window.addEventListener('scroll', measure, { passive: true })
     window.addEventListener('resize', measure)
-    cleanups.push(() => { window.removeEventListener('scroll', measure); window.removeEventListener('resize', measure) })
+    const grown = new ResizeObserver(measure) // fonts and cards can change the height after the first look
+    grown.observe(document.body)
+    cleanups.push(() => { window.removeEventListener('scroll', measure); window.removeEventListener('resize', measure); grown.disconnect() })
 
     // ---- menu links and buttons ----
     const goto = (i: number) => {
@@ -110,48 +112,65 @@ export default function Sky({ locale, sides }: { locale: Locale; sides: number[]
     }
 
     // ---- the 3D sky ----
+    // If it cannot run (no WebGL, a lost graphics context, a very slow device) the page shows still pictures instead.
+    const root = document.documentElement
     let raf = 0
     let sky: ReturnType<typeof import('./scene/sky')['createSky']> | null = null
     let disposed = false
+    let losses = 0
     const font = locale === 'fa' ? 'Vazirmatn' : 'Tektur'
     const finish = () => {
       setLoaded(true)
       reveal(sections[0])
     }
-    const fallback = setTimeout(finish, 7000)
+    const live = (on: boolean) => { root.classList.toggle('webgl', on); root.classList.toggle('no-webgl', !on) }
+    const stop = () => {
+      cancelAnimationFrame(raf)
+      raf = 0
+      sky?.dispose()
+      sky = null
+    }
+    const still = () => {
+      clearTimeout(fallback)
+      stop()
+      live(false)
+      if (veilRef.current) veilRef.current.style.opacity = '0'
+      finish()
+      scrollOnly()
+    }
+    const fallback = setTimeout(() => { live(false); finish() }, 7000)
     const fontsReady = Promise.race([
       Promise.all([document.fonts.load(`700 48px Tektur`), document.fonts.load(`700 48px Vazirmatn`)]),
       new Promise((r) => setTimeout(r, 2500)),
     ])
-    fontsReady.then(() => import('./scene/sky')).then(({ createSky }) => {
-      if (disposed || !canvasRef.current) return
-      try {
-        sky = createSky({
-          canvas: canvasRef.current,
-          mobile,
-          reduced,
-          sides: rtl ? sides.map((x) => 1 - x) : sides,
-          fontFamily: font,
-          journey: c.journey.steps.map((s) => s.when),
-          jobs: JOBS[locale],
-          allies: ALLIES.map((a) => a.name),
-          collection: COLLECTION,
-          straykin: STRAYKIN,
-          onReady: () => { clearTimeout(fallback); document.documentElement.classList.add('webgl'); finish() },
-        })
-      } catch {
-        clearTimeout(fallback)
-        finish()
-        document.documentElement.classList.add('no-webgl')
-        return
-      }
+    const boot = () => fontsReady.then(() => import('./scene/sky')).then(({ createSky }) => {
+      if (disposed || sky || !canvasRef.current) return
+      const late = root.classList.contains('no-webgl') // the still has been seen, so skip the opening
+      sky = createSky({
+        canvas: canvasRef.current,
+        mobile,
+        reduced,
+        intro: !late,
+        lite: losses > 0,
+        sides: rtl ? sides.map((x) => 1 - x) : sides,
+        fontFamily: font,
+        journey: c.journey.steps.map((s) => s.when),
+        jobs: JOBS[locale],
+        allies: ALLIES.map((a) => a.name),
+        collection: COLLECTION,
+        straykin: STRAYKIN,
+        onReady: () => { if (sky) { clearTimeout(fallback); live(true); finish() } },
+      })
+      if (process.env.NODE_ENV === 'development') Object.assign(window, { sky })
       window.dispatchEvent(new Event('gallery-ready'))
       let s = target
       let last = performance.now()
+      let crawl = 0
       const t0 = last
       const frame = (now: number) => {
         raf = requestAnimationFrame(frame)
-        const dt = Math.min(0.05, Math.max(0, (now - last) / 1000))
+        const gap = now - last
+        const dt = Math.min(0.05, Math.max(0, gap / 1000))
         last = now
         lenis?.raf(now)
         s += (target - s) * (reduced ? 1 : 1 - Math.exp(-dt * 4.2))
@@ -161,25 +180,47 @@ export default function Sky({ locale, sides }: { locale: Locale; sides: number[]
           veilRef.current.style.opacity = String(veil)
           veilRef.current.style.backgroundColor = tint
         }
+        // under about 11 frames a second even at the lowest sharpness, a still picture is the better page
+        if (gap < 1000) crawl = gap > 90 && sky!.lowest ? crawl + 1 : Math.max(0, crawl - 2)
+        if (crawl > 40) still()
       }
       raf = requestAnimationFrame(frame)
+    }).catch((e) => { if (!disposed) { console.warn('3D is off:', e); still() } })
+
+    const canvas = canvasRef.current
+    const onLost = (e: Event) => { e.preventDefault(); losses++; still() }
+    const onRestored = () => { if (losses < 3) boot() }
+    canvas?.addEventListener('webglcontextlost', onLost)
+    canvas?.addEventListener('webglcontextrestored', onRestored)
+    cleanups.push(() => {
+      canvas?.removeEventListener('webglcontextlost', onLost)
+      canvas?.removeEventListener('webglcontextrestored', onRestored)
     })
-    if (lenis && !raf) {
-      // keep smooth scrolling alive even before the sky is ready
-      const tick = (now: number) => { if (!sky) { lenis.raf(now); requestAnimationFrame(tick) } }
+
+    // keep smooth scrolling alive while there is no sky
+    let ticking = false
+    const scrollOnly = () => {
+      if (!lenis || ticking) return
+      ticking = true
+      const tick = (now: number) => {
+        if (sky || disposed) { ticking = false; return }
+        lenis.raf(now)
+        requestAnimationFrame(tick)
+      }
       requestAnimationFrame(tick)
     }
+    scrollOnly()
+    boot()
 
     const onResize = () => sky?.resize()
     window.addEventListener('resize', onResize)
     return () => {
       disposed = true
-      document.documentElement.classList.remove('webgl')
+      root.classList.remove('webgl', 'no-webgl')
       clearTimeout(fallback)
-      cancelAnimationFrame(raf)
       window.removeEventListener('resize', onResize)
       cleanups.forEach((f) => f())
-      sky?.dispose()
+      stop()
     }
   }, [locale, sides, c])
 

@@ -1,12 +1,13 @@
 // Services: glossy balloons rising together, each carrying the name of a project Sina has worked with.
 import * as THREE from 'three'
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
+import { createGrip } from './grip'
 import { settle, type Keep, type Scene, type Studio } from './studio'
 
 const GORES = 12
 const COLORS: [string, string][] = [['#ff5a6e', '#fff3e8'], ['#2f7bff', '#e9f5ff'], ['#ffbf3a', '#ff7d5c'], ['#17b8a2', '#eafff8'], ['#8a63ff', '#ffd9ec'], ['#ff8a3d', '#fff1d6']]
 // x, y, z, size
-const SPOTS: [number, number, number, number][] = [[-3.5, 2.6, 0, 0.98], [0.1, 3.2, -2.6, 0.9], [3.5, 2.75, -0.6, 0.98], [-2.5, -1.9, 1.6, 0.94], [0.95, -1.2, 0.4, 0.92], [3.9, -2.55, 1, 0.86]]
+const SPOTS: [number, number, number, number][] = [[-3.55, 2.8, 0, 0.96], [0.1, 3.2, -2.6, 0.9], [3.5, 2.75, -0.6, 0.98], [-2.4, -2.2, 1.6, 0.92], [0.95, -1.2, 0.4, 0.92], [3.9, -2.55, 1, 0.86]]
 
 /** A balloon envelope: round on top, drawn in to the mouth, puffed out between its seams. */
 function envelope(mobile: boolean) {
@@ -59,20 +60,23 @@ export function createServices(studio: Studio, keep: Keep, o: { mobile: boolean;
     plate.position.set(0, -3.06, 0.35)
     g.add(body, plate)
     group.add(g)
-    return { g, body, plate, spot: SPOTS[k] }
+    const grip = createGrip(keep, g, [1.45, 2.1, 1.45], { y: -0.6, lean: 0.38 })
+    return { g, body, plate, grip, spot: SPOTS[k] }
   })
 
   return {
     group,
     size: [5.7, 5.2],
     tilt: 0.02,
-    update({ t, a, mx, my }) {
-      balloons.forEach(({ g, body, plate, spot: [x, y, z, s] }, k) => {
+    grips: balloons.map((b) => b.grip),
+    update({ t, dt, a, mx, my }) {
+      balloons.forEach(({ g, body, plate, grip, spot: [x, y, z, s] }, k) => {
         const p = settle(a, k * 0.9)
         g.position.set(x + Math.sin(t * 0.21 + k * 2.1) * 0.12 + mx * (z + 2) * 0.12, y + 0.55 + Math.sin(t * 0.5 + k * 1.3) * 0.16 - (1 - p) * 11, z)
         g.scale.setScalar(s)
         g.rotation.z = Math.sin(t * 0.45 + k * 1.7) * 0.035 + mx * 0.08
-        body.rotation.y = t * 0.07 * (k % 2 ? -1 : 1) + k
+        grip.step(dt)
+        body.rotation.set(grip.x, t * 0.07 * (k % 2 ? -1 : 1) + k + grip.y, 0)
         plate.rotation.set(my * 0.15, mx * 0.45, 0)
       })
     },

@@ -46,6 +46,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
       </section>
 
       <section className={side(1)} id="about" aria-labelledby="h-about">
+        <p className="hint" aria-hidden="true"><svg className="icon" width="16" height="16" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.6-5.9M20 3v4.5h-4.5" /></svg>{c.ui.spin}</p>
         <div className="card">
           <h2 id="h-about" data-anim="words">{c.about.title}</h2>
           <p data-anim="fade">{c.about.body}</p>
