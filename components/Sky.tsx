@@ -35,7 +35,8 @@ export default function Sky({ locale, sides }: { locale: Locale; sides: number[]
       root.dataset.shown = '1'
       if (reduced) return
       const tl = createTimeline({ defaults: { ease: 'outExpo' } })
-      tl.add(root.querySelector('.card')!, { opacity: [0, 1], y: [40, 0], scale: [0.97, 1], duration: 900 }, 0)
+      const card = root.querySelector('.card')
+      if (card) tl.add(card, { opacity: [0, 1], y: [40, 0], scale: [0.97, 1], duration: 900 }, 0)
       root.querySelectorAll<HTMLElement>('[data-anim]').forEach((el, k) => {
         const kind = el.dataset.anim
         const at = 120 + k * 80
@@ -110,7 +111,7 @@ export default function Sky({ locale, sides }: { locale: Locale; sides: number[]
 
     // ---- the 3D sky ----
     let raf = 0
-    let sky: ReturnType<typeof import('./sky')['createSky']> | null = null
+    let sky: ReturnType<typeof import('./scene/sky')['createSky']> | null = null
     let disposed = false
     const font = locale === 'fa' ? 'Vazirmatn' : 'Tektur'
     const finish = () => {
@@ -122,7 +123,7 @@ export default function Sky({ locale, sides }: { locale: Locale; sides: number[]
       Promise.all([document.fonts.load(`700 48px Tektur`), document.fonts.load(`700 48px Vazirmatn`)]),
       new Promise((r) => setTimeout(r, 2500)),
     ])
-    fontsReady.then(() => import('./sky')).then(({ createSky }) => {
+    fontsReady.then(() => import('./scene/sky')).then(({ createSky }) => {
       if (disposed || !canvasRef.current) return
       try {
         sky = createSky({
@@ -136,7 +137,7 @@ export default function Sky({ locale, sides }: { locale: Locale; sides: number[]
           allies: ALLIES.map((a) => a.name),
           collection: COLLECTION,
           straykin: STRAYKIN,
-          onReady: () => { clearTimeout(fallback); finish() },
+          onReady: () => { clearTimeout(fallback); document.documentElement.classList.add('webgl'); finish() },
         })
       } catch {
         clearTimeout(fallback)
@@ -144,6 +145,7 @@ export default function Sky({ locale, sides }: { locale: Locale; sides: number[]
         document.documentElement.classList.add('no-webgl')
         return
       }
+      window.dispatchEvent(new Event('gallery-ready'))
       let s = target
       let last = performance.now()
       const t0 = last
@@ -172,6 +174,7 @@ export default function Sky({ locale, sides }: { locale: Locale; sides: number[]
     window.addEventListener('resize', onResize)
     return () => {
       disposed = true
+      document.documentElement.classList.remove('webgl')
       clearTimeout(fallback)
       cancelAnimationFrame(raf)
       window.removeEventListener('resize', onResize)
@@ -188,7 +191,7 @@ export default function Sky({ locale, sides }: { locale: Locale; sides: number[]
       </div>
       <div className={`loader${loaded ? ' done' : ''}`} aria-hidden={loaded} role="status">
         <div className="loader-in">
-          <span className="loader-isle" aria-hidden="true"><i /></span>
+          <span className="mark big" aria-hidden="true" />
           <p>{c.ui.loading}</p>
         </div>
       </div>

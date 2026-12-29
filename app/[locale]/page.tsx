@@ -2,6 +2,8 @@ import { notFound } from 'next/navigation'
 import { ALLIES, CHANNELS, COPY, ZAX_LINKS, isLocale, type Locale } from '@/lib/i18n'
 import Sky from '@/components/Sky'
 import CopyButton from '@/components/CopyButton'
+import Gallery from '@/components/Gallery'
+import { COLLECTION } from '@/lib/gallery'
 
 const Arrow = () => (
   <svg className="icon ext" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9" /></svg>
@@ -15,7 +17,8 @@ function Ext({ href, children, className = 'chip', hint }: { href: string; child
   )
 }
 
-// card side per world: 0 = left, 1 = right (mirrored automatically in Persian)
+// card side per world: 0 = left, 1 = right (mirrored automatically in Persian).
+// Home and collection are composed around the centre and ignore it.
 const SIDES = [0, 1, 0, 1, 0, 1, 0, 1]
 
 export default async function Home({ params }: { params: Promise<{ locale: string }> }) {
@@ -29,8 +32,8 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
     <>
       <Sky locale={locale as Locale} sides={SIDES} />
 
-      <section className={`${side(0)} hero`} id="home" aria-labelledby="h-home">
-        <div className="card hero-card">
+      <section className="w hero" id="home" aria-labelledby="h-home">
+        <div className="hero-copy">
           <p className="kicker" data-anim="fade">{c.home.kicker}</p>
           <h1 id="h-home" className="name" dir="ltr" data-anim="chars">{c.home.title}</h1>
           <p className="lead" data-anim="fade">{c.home.line}</p>
@@ -103,12 +106,12 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
         </div>
       </section>
 
-      <section className={side(5)} id="collection" aria-labelledby="h-collection">
-        <div className="card">
+      <section className="w show" id="collection" aria-labelledby="h-collection">
+        <div className="show-head">
           <h2 id="h-collection" data-anim="words">{c.collection.title}</h2>
-          <p data-anim="fade">{c.collection.body}</p>
-          <p className="soon" data-anim="fade"><span className="dots" aria-hidden="true"><i /><i /><i /></span>{c.collection.soon}</p>
+          <p data-anim="fade">{c.collection.body}{COLLECTION.some((p) => !p.src) && <> <b>{c.collection.soon}</b></>}</p>
         </div>
+        <Gallery locale={locale as Locale} />
       </section>
 
       <section className={side(6)} id="services" aria-labelledby="h-services">

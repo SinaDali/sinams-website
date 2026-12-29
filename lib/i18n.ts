@@ -62,7 +62,7 @@ type Copy = {
   journey: { title: string; steps: { when: string; title: string; text: string }[] }
   zax: { title: string; body: string; points: string[] }
   work: { title: string; body: string; items: { role: string; name: string; text: string; links: Link[] }[] }
-  collection: { title: string; body: string; soon: string }
+  collection: { title: string; body: string; soon: string; empty: string; prev: string; next: string; view: string; close: string }
   services: { title: string; items: { title: string; text: string }[]; netTitle: string; more: string; edu: string }
   contact: { title: string; body: string; copyright: string }
 }
@@ -81,7 +81,7 @@ export const COPY: Record<Locale, Copy> = {
       newTab: 'opens in a new tab',
       copied: 'Copied',
       copyHint: 'copy username',
-      loading: 'Raising the islands',
+      loading: 'Opening the gallery',
       top: 'Back to the start',
       world: 'World',
     },
@@ -91,7 +91,7 @@ export const COPY: Record<Locale, Copy> = {
       line: 'Core team at ZAXweb3. Community first, loyalty always, build forever.',
       start: 'Start the journey',
       contact: 'Get in touch',
-      cue: 'Scroll to fly to the next island',
+      cue: 'Scroll to fly on',
     },
     about: {
       title: 'Self-taught in Web3 since 2019',
@@ -137,7 +137,12 @@ export const COPY: Record<Locale, Copy> = {
     collection: {
       title: 'My collection',
       body: 'A few pieces from my own wallet. Every one of them came with a story.',
-      soon: 'The gallery is being hung',
+      soon: 'The gallery is being hung.',
+      empty: 'Coming soon',
+      prev: 'Previous piece',
+      next: 'Next piece',
+      view: 'View closer',
+      close: 'Step back',
     },
     services: {
       title: 'Partnerships that outlast the hype',
@@ -170,7 +175,7 @@ export const COPY: Record<Locale, Copy> = {
       newTab: 'در تب جدید باز می‌شود',
       copied: 'کپی شد',
       copyHint: 'کپی نام کاربری',
-      loading: 'جزیره‌ها در حال بالا آمدن',
+      loading: 'گالری در حال باز شدن',
       top: 'بازگشت به شروع',
       world: 'دنیا',
     },
@@ -180,7 +185,7 @@ export const COPY: Record<Locale, Copy> = {
       line: 'عضو تیم اصلی ZAXweb3. اول کامیونیتی، همیشه وفاداری، ساختن برای همیشه.',
       start: 'شروع سفر',
       contact: 'در تماس باشیم',
-      cue: 'اسکرول کن تا به جزیره‌ی بعدی پرواز کنی',
+      cue: 'اسکرول کن تا پرواز کنی',
     },
     about: {
       title: 'خودآموخته در وب۳، از ۲۰۱۹',
@@ -226,7 +231,12 @@ export const COPY: Record<Locale, Copy> = {
     collection: {
       title: 'کالکشن من',
       body: 'چند اثر از کیف پول خودم. هر کدام داستان خودش را دارد.',
-      soon: 'گالری در حال چیدن است',
+      soon: 'گالری در حال چیدن است.',
+      empty: 'به‌زودی',
+      prev: 'اثر قبلی',
+      next: 'اثر بعدی',
+      view: 'از نزدیک ببین',
+      close: 'برگرد عقب',
     },
     services: {
       title: 'همکاری‌هایی که از هایپ ماندگارترند',

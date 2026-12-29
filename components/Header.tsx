@@ -62,7 +62,7 @@ export default function Header({ locale }: { locale: Locale }) {
   return (
     <header className={`top${open ? ' open' : ''}`}>
       <a className="brand" href="#home" data-goto="0">
-        <span className="isle" aria-hidden="true" />
+        <span className="mark" aria-hidden="true" />
         <span dir="ltr">Sina Dali</span>
       </a>
       <nav className="nav" id="site-nav" aria-label="Sections">

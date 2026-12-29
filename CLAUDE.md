@@ -13,7 +13,9 @@ Sina Dali (Sina Mokri Salmasi) is a self-taught builder in Web3, AI and tech, ac
 
 ## Current state (v7, branch `v4`)
 - Live sinams.com still runs the old v3 site: branch `space-journey`, one `index.html` Three.js "space journey". All of its content has already been carried into v7.
-- v7 is on branch `v4`. It is a set of bright "floating sky islands": one island world per section. Scrolling flies the camera through a cloud bank, which acts as a portal, into the next world. The text card alternates left and right and the island sits opposite it. Persian mirrors the layout.
+- v7 is on branch `v4`: a **gallery in the sky**, one 3D scene per section (chrome, pearl, gold, glass, framed art) above a sea of volumetric clouds. Scrolling flies the camera through a cloud bank, which acts as a portal, into the next scene. Home and collection are composed around the centre; in the other six the text card alternates left and right with the scene opposite it (above it on phones). Persian mirrors the layout.
+- The scenes: home = chrome name and floating frames, about = compass whose needle follows the pointer, journey = glass steps with a hopping chrome ball, zax = chrome ZAX on a glass terrace with orbits, work = StrayKin frame whose pixels stream to the OrbitalVerse planet, collection = curved gallery, services = balloons carrying project names, contact = paper planes through a gold ring.
+- The old low-poly islands were removed at Sina's request. Do not bring them back.
 - Sections, in order: home, about, journey, zax, work, collection, services, contact.
 
 ## Stack
@@ -24,8 +26,11 @@ Sina Dali (Sina Mokri Salmasi) is a self-taught builder in Web3, AI and tech, ac
 
 ## Key files
 - `lib/i18n.ts`: **all copy, EN and FA.** Change text here.
-- `lib/gallery.ts`: which images go into the 3D frames (`COLLECTION` = Sina's own NFTs, `STRAYKIN` = the easel art). A frame without a `src` shows a soft placeholder.
-- `components/sky.ts`: the 3D scene, with every island built in code (`addWorld(i, …)`).
+- `lib/gallery.ts`: which images go into the 3D frames (`COLLECTION` = Sina's own NFTs, `STRAYKIN` = the art in the work scene). A frame without a `src` shows an abstract print.
+- `components/scene/sky.ts`: renderer, sky, clouds, camera path. `beside` lists the scenes that share the screen with a card.
+- `components/scene/studio.ts`: shared reflections, materials (`chrome`, `pearl`, `gold`, `glass`, `lacquer`), `framed` art, `plaque` name plates, placeholder prints, and the `Scene` / `Frame` types every scene follows.
+- `components/scene/{home,about,journey,zax,work,collection,services,contact}.ts`: one file per section. `clouds.ts` bakes the clouds at start-up, `lettering.ts` holds the 3D letters.
+- `components/Gallery.tsx`: buttons, swipe and click for the collection gallery.
 - `components/Sky.tsx`: canvas, loader, scroll → world index, cloud veil, card reveals, nav jumps.
 - `components/Header.tsx`: top menu (desktop links, mobile menu), language switch, music.
 - `app/[locale]/page.tsx`: the eight sections. `SIDES` sets the card side for each one.
